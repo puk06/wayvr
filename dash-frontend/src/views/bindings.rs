@@ -13,7 +13,10 @@ use wgui::{
 };
 use wlx_common::{
 	config_io,
-	openxr_actions::{OneOrMany, OpenXrInputAction, OpenXrInputChordMember, OpenXrInputProfile, load_xr_input_profiles},
+	openxr_actions::{
+		CUSTOM_ACTION_NAMES, OneOrMany, OpenXrInputAction, OpenXrInputChordMember, OpenXrInputProfile,
+		load_xr_input_profiles,
+	},
 	openxr_bindings_schema::{
 		DEFAULT_BUTTON_THRESHOLDS, XrControllerProfile, XrInputComponent, XrInputSide, XrInputSubpathKind,
 	},
@@ -312,7 +315,6 @@ impl View {
 			"space_reset",
 			"click_modifier_right",
 			"click_modifier_middle",
-			"alt_click",
 			"move_mouse",
 		];
 
@@ -326,7 +328,7 @@ impl View {
 
 		mp.layout.remove_children(self.list_parent);
 
-		for action in action_names {
+		for action in action_names.into_iter().chain(CUSTOM_ACTION_NAMES) {
 			let current = get_action_mut(&mut self.profiles[self.cur_profile_idx], action);
 			input_controls_for_action(
 				&mut mp,
@@ -383,6 +385,10 @@ fn get_action_mut<'a>(profile: &'a mut OpenXrInputProfile, action_name: &str) ->
 		"click" => &mut profile.click,
 		"grab" => &mut profile.grab,
 		"alt_click" => &mut profile.alt_click,
+		"alt_click2" => &mut profile.alt_click2,
+		"alt_click3" => &mut profile.alt_click3,
+		"alt_click4" => &mut profile.alt_click4,
+		"alt_click5" => &mut profile.alt_click5,
 		"show_hide" => &mut profile.show_hide,
 		"toggle_dashboard" => &mut profile.toggle_dashboard,
 		"space_drag" => &mut profile.space_drag,

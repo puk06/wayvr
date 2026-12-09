@@ -32,10 +32,21 @@
 #custom_panels:
 # - "test"
 
-## The alt_click binding can be used to execute a program of choice
+## Custom shell execution bindings.
+## There are 5 slots: alt_click (slot 1) and alt_click2 .. alt_click5.
+## Bind them to controller inputs in the dashboard's bindings editor.
+## `_down` runs on press, `_up` runs on release.
 ## These are not default, but example values.
 #alt_click_down: ["bash", "-c", "echo x"]
 #alt_click_up: ["bash", "-c", "echo y"]
+#alt_click2_down: ["bash", "-c", "echo slot 2 pressed"]
+#alt_click2_up: []
+#alt_click3_down: ["bash", "-c", "echo slot 3 pressed"]
+#alt_click3_up: []
+#alt_click4_down: ["bash", "-c", "echo slot 4 pressed"]
+#alt_click4_up: []
+#alt_click5_down: ["bash", "-c", "echo slot 5 pressed"]
+#alt_click5_up: []
 
 ## Example for quick-calibration with `motoc`:
 #alt_click_down:
