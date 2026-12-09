@@ -10,8 +10,8 @@ use openxr::{self as xr, Quaternionf, Vector2f, Vector3f};
 use wlx_common::{
     config::HandsfreePointer,
     openxr_actions::{
-        OneOrMany, OpenXrInputAction, OpenXrInputChordMember, OpenXrInputProfile,
-        load_xr_input_profiles,
+        CUSTOM_ACTION_COUNT, OneOrMany, OpenXrInputAction, OpenXrInputChordMember,
+        OpenXrInputProfile, load_xr_input_profiles,
     },
     openxr_bindings_schema::DEFAULT_BUTTON_THRESHOLDS,
 };
@@ -241,7 +241,7 @@ pub(super) struct OpenXrHandSource {
     pose: xr::Action<xr::Posef>,
     click: CustomClickAction,
     grab: CustomClickAction,
-    alt_click: CustomClickAction,
+    custom_clicks: [CustomClickAction; CUSTOM_ACTION_COUNT],
     show_hide: CustomClickAction,
     toggle_dashboard: CustomClickAction,
     space_drag: CustomClickAction,
@@ -658,7 +658,9 @@ impl OpenXrPointer {
         pointer_state.scroll_x = scroll.x;
         pointer_state.scroll_y = scroll.y;
 
-        pointer_state.alt_click = self.source.alt_click.state(physical_inputs);
+        for (idx, action) in self.source.custom_clicks.iter_mut().enumerate() {
+            pointer_state.custom_clicks[idx] = action.state(physical_inputs);
+        }
 
         pointer_state.show_hide = self.source.show_hide.state(physical_inputs);
 
@@ -709,7 +711,7 @@ impl OpenXrHandSource {
             click: CustomClickAction::default(),
             grab: CustomClickAction::default(),
             scroll: action_scroll,
-            alt_click: CustomClickAction::default(),
+            custom_clicks: std::array::from_fn(|_| CustomClickAction::default()),
             show_hide: CustomClickAction::default(),
             toggle_dashboard: CustomClickAction::default(),
             space_drag: CustomClickAction::default(),
@@ -752,10 +754,14 @@ fn for_each_path(spec: Option<&OneOrMany<String>>, mut f: impl FnMut(&str)) {
     }
 }
 
-const fn button_actions(profile: &OpenXrInputProfile) -> [Option<&OpenXrInputAction>; 13] {
+const fn button_actions(profile: &OpenXrInputProfile) -> [Option<&OpenXrInputAction>; 17] {
     [
         profile.click.as_ref(),
         profile.alt_click.as_ref(),
+        profile.alt_click2.as_ref(),
+        profile.alt_click3.as_ref(),
+        profile.alt_click4.as_ref(),
+        profile.alt_click5.as_ref(),
         profile.grab.as_ref(),
         profile.show_hide.as_ref(),
         profile.toggle_dashboard.as_ref(),
@@ -949,7 +955,7 @@ fn add_button_bindings(
     profile_index: usize,
     sources: &mut [&mut OpenXrHandSource; 4],
     physical_input_map: &PhysicalInputMap,
-    field: fn(&mut OpenXrHandSource) -> &mut CustomClickAction,
+    field: impl Fn(&mut OpenXrHandSource) -> &mut CustomClickAction,
 ) {
     let Some(action) = action else {
         return;
@@ -1008,13 +1014,15 @@ fn suggest_bindings(
             physical_input_map,
             |hand| &mut hand.click,
         );
-        add_button_bindings(
-            profile.alt_click.as_ref(),
-            profile_index,
-            sources,
-            physical_input_map,
-            |hand| &mut hand.alt_click,
-        );
+        for idx in 0..CUSTOM_ACTION_COUNT {
+            add_button_bindings(
+                profile.custom_action(idx),
+                profile_index,
+                sources,
+                physical_input_map,
+                |hand| &mut hand.custom_clicks[idx],
+            );
+        }
         add_button_bindings(
             profile.grab.as_ref(),
             profile_index,

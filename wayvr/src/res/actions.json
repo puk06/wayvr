@@ -26,6 +26,26 @@
       "requirement": "optional"
     },
     {
+      "name": "/actions/default/in/AltClick2",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/default/in/AltClick3",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/default/in/AltClick4",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/default/in/AltClick5",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
       "name": "/actions/default/in/ClickModifierRight",
       "type": "boolean",
       "requirement": "optional"

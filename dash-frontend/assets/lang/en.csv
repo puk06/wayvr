@@ -63,6 +63,10 @@ APP_SETTINGS.BINDINGS.CLICK.TYPE,Tap count,Tooltip for the click-type dropdown i
 APP_SETTINGS.BINDINGS.ACTION.CLICK,Click*,Label for the click action row in the controller bindings editor. The asterisk indicates it may have modifiers. Leave the '*' at the end.
 APP_SETTINGS.BINDINGS.ACTION.GRAB,Grab*,Label for the grab action row in the bindings editor. Maps to the controller grab/grip action. Leave the '*' at the end.
 APP_SETTINGS.BINDINGS.ACTION.ALT_CLICK,Custom shell exec (set alt_click in config),Label for the alt_click action row in the bindings editor. Triggers a custom shell command defined in config.
+APP_SETTINGS.BINDINGS.ACTION.ALT_CLICK2,Custom shell exec 2 (set alt_click2 in config),Label for the alt_click2 action row in the bindings editor. Triggers the 2nd custom shell command defined in config.
+APP_SETTINGS.BINDINGS.ACTION.ALT_CLICK3,Custom shell exec 3 (set alt_click3 in config),Label for the alt_click3 action row in the bindings editor. Triggers the 3rd custom shell command defined in config.
+APP_SETTINGS.BINDINGS.ACTION.ALT_CLICK4,Custom shell exec 4 (set alt_click4 in config),Label for the alt_click4 action row in the bindings editor. Triggers the 4th custom shell command defined in config.
+APP_SETTINGS.BINDINGS.ACTION.ALT_CLICK5,Custom shell exec 5 (set alt_click5 in config),Label for the alt_click5 action row in the bindings editor. Triggers the 5th custom shell command defined in config.
 APP_SETTINGS.BINDINGS.ACTION.SHOW_HIDE,"Show, hide, recenter*",Label for the show_hide action row. Toggles overlay visibility and recenters the set. Leave the '*' at the end.
 APP_SETTINGS.BINDINGS.ACTION.TOGGLE_DASHBOARD,Toggle dashboard,Label for the toggle_dashboard action row. Opens or closes the WayVR dashboard.
 APP_SETTINGS.BINDINGS.ACTION.SPACE_DRAG,Playspace drag,"Label for the space_drag action row. Allows dragging the entire playspace/set of overlays. ""Playspace"" was previously translated as ""${DEFINITIONS.PLAYSPACE}""."

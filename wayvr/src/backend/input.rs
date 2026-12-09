@@ -9,6 +9,7 @@ use smallvec::{SmallVec, smallvec};
 use strum::{AsRefStr, EnumIs};
 use wayvr_ipc::packet_client::{HandsfreeAction, HandsfreeParams};
 use wlx_common::common::LeftRight;
+use wlx_common::openxr_actions::CUSTOM_ACTION_COUNT;
 use wlx_common::windowing::{OverlayWindowState, Positioning};
 
 use crate::backend::task::{InputTask, OverlayTask};
@@ -259,21 +260,35 @@ impl InputState {
                 }
             }
 
-            if hand.now.alt_click != hand.before.alt_click {
+            if hand
+                .now
+                .custom_clicks
+                .iter()
+                .zip(hand.before.custom_clicks.iter())
+                .any(|(now, before)| now != before)
+            {
                 // Reap previous processes
                 self.processes
                     .retain_mut(|child| !matches!(child.try_wait(), Ok(Some(_))));
 
-                let mut args = if hand.now.alt_click {
-                    session.config.alt_click_down.iter()
-                } else {
-                    session.config.alt_click_up.iter()
-                };
+                for idx in 0..CUSTOM_ACTION_COUNT {
+                    if hand.now.custom_clicks[idx] == hand.before.custom_clicks[idx] {
+                        continue;
+                    }
 
-                if let Some(program) = args.next()
-                    && let Ok(child) = Command::new(program).args(args).spawn()
-                {
-                    self.processes.push(child);
+                    let (down, up) = session.config.custom_shell_commands(idx);
+                    let args = if hand.now.custom_clicks[idx] {
+                        down
+                    } else {
+                        up
+                    };
+
+                    let mut args = args.iter();
+                    if let Some(program) = args.next()
+                        && let Ok(child) = Command::new(program).args(args).spawn()
+                    {
+                        self.processes.push(child);
+                    }
                 }
             }
         }
@@ -292,8 +307,15 @@ fn debug_print_hand(hand: &Pointer) {
         if hand.now.grab_float != hand.before.grab_float {
             log::debug!("Hand {}: grab {}", hand.idx, hand.now.grab);
         }
-        if hand.now.alt_click != hand.before.alt_click {
-            log::debug!("Hand {}: alt_click {}", hand.idx, hand.now.alt_click);
+        for idx in 0..CUSTOM_ACTION_COUNT {
+            if hand.now.custom_clicks[idx] != hand.before.custom_clicks[idx] {
+                log::debug!(
+                    "Hand {}: custom_click {} {}",
+                    hand.idx,
+                    idx + 1,
+                    hand.now.custom_clicks[idx]
+                );
+            }
         }
         if hand.now.show_hide != hand.before.show_hide {
             log::debug!("Hand {}: show_hide {}", hand.idx, hand.now.show_hide);
@@ -404,7 +426,7 @@ pub struct PointerState {
     pub click: bool,
     pub grab: bool,
     pub grab_float: bool,
-    pub alt_click: bool,
+    pub custom_clicks: [bool; CUSTOM_ACTION_COUNT],
     pub show_hide: bool,
     pub toggle_dashboard: bool,
     pub space_drag: bool,
