@@ -499,6 +499,30 @@ pub struct GeneralConfig {
 	#[serde(default)]
 	pub alt_click_up: Vec<String>,
 
+	#[serde(default)]
+	pub alt_click2_down: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click2_up: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click3_down: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click3_up: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click4_down: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click4_up: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click5_down: Vec<String>,
+
+	#[serde(default)]
+	pub alt_click5_up: Vec<String>,
+
 	#[serde(default = "def_timezones")]
 	pub timezones: Vec<String>,
 
@@ -608,6 +632,21 @@ pub struct GeneralConfig {
 
 	#[serde(default)]
 	pub config_version: u32,
+}
+
+impl GeneralConfig {
+	/// Returns the (press, release) shell command for one of the custom shell
+	/// execution bindings. `idx` is 0-based (0 = `alt_click`, 1 = `alt_click2`, ...).
+	pub fn custom_shell_commands(&self, idx: usize) -> (&[String], &[String]) {
+		match idx {
+			0 => (&self.alt_click_down, &self.alt_click_up),
+			1 => (&self.alt_click2_down, &self.alt_click2_up),
+			2 => (&self.alt_click3_down, &self.alt_click3_up),
+			3 => (&self.alt_click4_down, &self.alt_click4_up),
+			4 => (&self.alt_click5_down, &self.alt_click5_up),
+			_ => (&[], &[]),
+		}
+	}
 }
 
 // Sorted alphabetically

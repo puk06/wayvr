@@ -12,6 +12,7 @@ use ovr_overlay::{
     },
     system::SystemManager,
 };
+use wlx_common::openxr_actions::CUSTOM_ACTION_COUNT;
 use wlx_common::{config::HandsfreePointer, config_io};
 
 use crate::{
@@ -34,6 +35,13 @@ const PATH_HAPTICS: [&str; 2] = [
 ];
 
 const PATH_ALT_CLICK: &str = "/actions/default/in/AltClick";
+const PATH_CUSTOM_CLICKS: [&str; CUSTOM_ACTION_COUNT] = [
+    PATH_ALT_CLICK,
+    "/actions/default/in/AltClick2",
+    "/actions/default/in/AltClick3",
+    "/actions/default/in/AltClick4",
+    "/actions/default/in/AltClick5",
+];
 const PATH_EYE_TRACKING: &str = "/actions/default/in/EyeTracking";
 const PATH_CLICK_MODIFIER_MIDDLE: &str = "/actions/default/in/ClickModifierMiddle";
 const PATH_CLICK_MODIFIER_RIGHT: &str = "/actions/default/in/ClickModifierRight";
@@ -57,7 +65,7 @@ pub(super) struct OpenVrInputSource {
     click_hnd: ActionHandle,
     grab_hnd: ActionHandle,
     scroll_hnd: ActionHandle,
-    alt_click_hnd: ActionHandle,
+    custom_click_hnds: [ActionHandle; CUSTOM_ACTION_COUNT],
     show_hide_hnd: ActionHandle,
     toggle_dashboard_hnd: ActionHandle,
     space_drag_hnd: ActionHandle,
@@ -85,7 +93,13 @@ impl OpenVrInputSource {
         let click_hnd = input.get_action_handle(PATH_CLICK)?;
         let grab_hnd = input.get_action_handle(PATH_GRAB)?;
         let scroll_hnd = input.get_action_handle(PATH_SCROLL)?;
-        let alt_click_hnd = input.get_action_handle(PATH_ALT_CLICK)?;
+        let custom_click_hnds: Vec<ActionHandle> = PATH_CUSTOM_CLICKS
+            .iter()
+            .map(|path| input.get_action_handle(*path))
+            .collect::<Result<_, _>>()?;
+        let custom_click_hnds: [ActionHandle; CUSTOM_ACTION_COUNT] = custom_click_hnds
+            .try_into()
+            .expect("custom action count mismatch");
         let show_hide_hnd = input.get_action_handle(PATH_SHOW_HIDE)?;
         let toggle_dashboard_hnd = input.get_action_handle(PATH_TOGGLE_DASHBOARD)?;
         let space_drag_hnd = input.get_action_handle(PATH_SPACE_DRAG)?;
@@ -126,7 +140,7 @@ impl OpenVrInputSource {
             click_hnd,
             grab_hnd,
             scroll_hnd,
-            alt_click_hnd,
+            custom_click_hnds,
             show_hide_hnd,
             toggle_dashboard_hnd,
             space_drag_hnd,
@@ -267,9 +281,11 @@ impl OpenVrInputSource {
                     .get_digital_action_data(self.grab_hnd, hand.input_hnd)
                     .is_ok_and(|x| x.0.bState);
 
-                app_hand.now.alt_click = input
-                    .get_digital_action_data(self.alt_click_hnd, hand.input_hnd)
-                    .is_ok_and(|x| x.0.bState);
+                for (idx, hnd) in self.custom_click_hnds.iter().enumerate() {
+                    app_hand.now.custom_clicks[idx] = input
+                        .get_digital_action_data(*hnd, hand.input_hnd)
+                        .is_ok_and(|x| x.0.bState);
+                }
 
                 app_hand.now.show_hide = input
                     .get_digital_action_data(self.show_hide_hnd, hand.input_hnd)

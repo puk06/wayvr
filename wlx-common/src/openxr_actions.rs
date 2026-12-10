@@ -4,6 +4,15 @@ use crate::config_io;
 
 const DEFAULT_XR_INPUT_PROFILES: &str = include_str!("../assets/openxr_actions.json5");
 
+/// Number of custom shell execution bindings.
+pub const CUSTOM_ACTION_COUNT: usize = 5;
+
+/// Action names used in `openxr_actions.json5` for the custom shell execution
+/// bindings. The first entry (`alt_click`) is the legacy name and is kept for
+/// backwards compatibility.
+pub const CUSTOM_ACTION_NAMES: [&str; CUSTOM_ACTION_COUNT] =
+	["alt_click", "alt_click2", "alt_click3", "alt_click4", "alt_click5"];
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum OneOrMany<T> {
@@ -73,6 +82,14 @@ pub struct OpenXrInputProfile {
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub alt_click: Option<OpenXrInputAction>,
 	#[serde(skip_serializing_if = "Option::is_none")]
+	pub alt_click2: Option<OpenXrInputAction>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub alt_click3: Option<OpenXrInputAction>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub alt_click4: Option<OpenXrInputAction>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub alt_click5: Option<OpenXrInputAction>,
+	#[serde(skip_serializing_if = "Option::is_none")]
 	pub show_hide: Option<OpenXrInputAction>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub toggle_dashboard: Option<OpenXrInputAction>,
@@ -98,6 +115,30 @@ pub struct OpenXrInputProfile {
 	pub volume_down: Option<OpenXrInputAction>,
 }
 
+impl OpenXrInputProfile {
+	pub fn custom_action(&self, idx: usize) -> Option<&OpenXrInputAction> {
+		match idx {
+			0 => self.alt_click.as_ref(),
+			1 => self.alt_click2.as_ref(),
+			2 => self.alt_click3.as_ref(),
+			3 => self.alt_click4.as_ref(),
+			4 => self.alt_click5.as_ref(),
+			_ => None,
+		}
+	}
+
+	pub fn custom_action_mut(&mut self, idx: usize) -> &mut Option<OpenXrInputAction> {
+		match idx {
+			0 => &mut self.alt_click,
+			1 => &mut self.alt_click2,
+			2 => &mut self.alt_click3,
+			3 => &mut self.alt_click4,
+			4 => &mut self.alt_click5,
+			_ => panic!("custom action index out of range: {idx}"),
+		}
+	}
+}
+
 fn strip_axis_component(path: &str) -> String {
 	if let Some((prefix, suffix)) = path.rsplit_once('/')
 		&& (suffix == "x" || suffix == "y")
@@ -119,8 +160,10 @@ fn normalize_profile(profile: &mut OpenXrInputProfile) {
 	if let Some(action) = profile.grab.as_mut() {
 		normalize_action(action);
 	}
-	if let Some(action) = profile.alt_click.as_mut() {
-		normalize_action(action);
+	for idx in 0..CUSTOM_ACTION_COUNT {
+		if let Some(action) = profile.custom_action_mut(idx).as_mut() {
+			normalize_action(action);
+		}
 	}
 	if let Some(action) = profile.show_hide.as_mut() {
 		normalize_action(action);
