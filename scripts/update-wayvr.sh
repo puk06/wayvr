@@ -3,11 +3,11 @@
 # Build WayVR from this checkout and overwrite the existing system install.
 #
 # Usage:
-#   ./scripts/update-wayvr.sh               # build + install over /usr/bin
-#   ./scripts/update-wayvr.sh --pull        # git pull --ff-only, then build + install
-#   ./scripts/update-wayvr.sh --build-only  # build only, do not install
-#   ./scripts/update-wayvr.sh --no-whisper  # build without the whisper feature
-#   ./scripts/update-wayvr.sh --dry-run     # show what would be done
+#   ./scripts/update-wayvr.sh                  # build without whisper (default)
+#   ./scripts/update-wayvr.sh --with-whisper   # build with whisper (needs Vulkan headers)
+#   ./scripts/update-wayvr.sh --pull           # git pull --ff-only, then build + install
+#   ./scripts/update-wayvr.sh --build-only     # build only, do not install
+#   ./scripts/update-wayvr.sh --dry-run        # show what would be done
 #
 # Environment:
 #   WAYVR_INSTALL_DIR   destination directory for binaries (default: /usr/bin)
@@ -26,7 +26,7 @@ profile="${WAYVR_PROFILE:-release}"
 
 do_pull=0
 build_only=0
-no_whisper=0
+with_whisper=0
 dry_run=0
 
 usage() {
@@ -47,7 +47,8 @@ for arg in "$@"; do
   case "$arg" in
     --pull) do_pull=1 ;;
     --build-only) build_only=1 ;;
-    --no-whisper) no_whisper=1 ;;
+    --with-whisper) with_whisper=1 ;;
+    --no-whisper) with_whisper=0 ;;
     --dry-run) dry_run=1 ;;
     -h|--help) usage; exit 0 ;;
     *)
@@ -86,14 +87,14 @@ if ! command -v cargo >/dev/null 2>&1; then
   exit 1
 fi
 
-build_args=()
-if ((no_whisper)); then
-  build_args+=(--no-default-features --features openvr,openxr,osc,wayland,x11)
-elif ((!dry_run)) && ! has_vulkan_headers; then
-  echo "error: Vulkan headers not found (the whisper feature needs them)." >&2
-  echo "       Install them (e.g. sudo pacman -S vulkan-headers)," >&2
-  echo "       or rerun with --no-whisper to build without voice recognition." >&2
-  exit 1
+build_args=(--no-default-features --features openvr,openxr,osc,wayland,x11)
+if ((with_whisper)); then
+  build_args=()
+  if ((!dry_run)) && ! has_vulkan_headers; then
+    echo "error: Vulkan headers not found (required by --with-whisper)." >&2
+    echo "       Install them (e.g. sudo pacman -S vulkan-headers)." >&2
+    exit 1
+  fi
 fi
 
 echo "==> Building WayVR ($profile)"
