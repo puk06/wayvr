@@ -58,6 +58,7 @@ system_files=(
   "$install_dir/wayvr"
   "$install_dir/wayvrctl"
   "$share_dir/applications/wayvr.desktop"
+  # Remove the session entry if it was installed by an older version.
   "$share_dir/applications/wayvr-session.desktop"
   "$share_dir/icons/hicolor/128x128/apps/wayvr.png"
   "$share_dir/icons/hicolor/scalable/apps/wayvr.svg"

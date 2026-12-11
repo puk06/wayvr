@@ -159,7 +159,6 @@ for bin in wayvr wayvrctl; do
 done
 
 install_one wayvr/wayvr.desktop "$share_dir/applications/wayvr.desktop" 644
-install_one wayvr/wayvr-session.desktop "$share_dir/applications/wayvr-session.desktop" 644
 install_one wayvr/wayvr.png "$share_dir/icons/hicolor/128x128/apps/wayvr.png" 644
 install_one wayvr/wayvr.svg "$share_dir/icons/hicolor/scalable/apps/wayvr.svg" 644
 
