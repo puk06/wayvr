@@ -2,6 +2,8 @@
 /.direnv
 /target
 /result
+/build-local-makepkg
+/build-local-pkg
 .gdb_history
 .vscode
 .cargo

@@ -1,0 +1,90 @@
+# Maintainer: local build (not an official package)
+#
+# This PKGBUILD deliberately builds the *current working tree* instead of a
+# release tarball. Use ../../scripts/update-wayvr.sh to build and install it.
+#
+# Environment:
+#   WAYVR_WHISPER=1       build with the default feature set (whisper support)
+#   WAYVR_LOCAL_PKGVER    override the git-derived pkgver
+
+pkgname=wayvr-local
+pkgrel=1
+pkgdesc="Your way to enjoy VR on Linux (locally built)"
+arch=('x86_64')
+url="https://github.com/wayvr-org/wayvr"
+license=('GPL-3.0-or-later')
+
+_pkgbuild_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+_repo_root="$(cd -- "${_pkgbuild_dir}/../.." && pwd)"
+
+# Derive a pacman-compatible version from git.
+_pkgver_from_git="$(git -C "$_repo_root" describe --tags --always --dirty 2>/dev/null || true)"
+_pkgver_from_git="${_pkgver_from_git#v}"
+_pkgver_from_git="${_pkgver_from_git//-/.}"
+_pkgver_from_git="${_pkgver_from_git//[^[:alnum:]._+]/.}"
+pkgver="${WAYVR_LOCAL_PKGVER:-${_pkgver_from_git:-0.0.0}}"
+unset -v _pkgver_from_git
+
+# Runtime dependencies mirrored from the AUR "wayvr" package.
+# systemd-libs is listed explicitly because the binary links libudev.so.1.
+depends=(
+	glibc
+	libxkbcommon
+	libxkbcommon-x11
+	hicolor-icon-theme
+	libx11
+	libstdc++
+	libxcb
+	openssl
+	libxext
+	libxrandr
+	libgcc
+	dbus
+	libpipewire
+	libinput
+	alsa-lib
+	openxr
+	openvr
+	dav1d
+	xwayland-satellite
+	systemd-libs
+)
+
+makedepends=(
+	git
+	cargo
+	python3
+	cmake
+	clang
+	shaderc
+	vulkan-headers
+)
+
+provides=('wayvr')
+conflicts=('wayvr' 'wayvr-git' 'wayvr-bin')
+options=(!lto !debug)
+
+# No remote sources: build() below uses the checkout this file lives in.
+source=()
+
+build() {
+	cd -- "$_repo_root"
+
+	local features=(--no-default-features --features openvr,openxr,osc,wayland,x11)
+	if [[ "${WAYVR_WHISPER:-0}" == 1 ]]; then
+		features=()
+	fi
+
+	cargo build --release -p wayvr "${features[@]}"
+	cargo build --release -p wayvrctl
+}
+
+package() {
+	cd -- "$_repo_root"
+
+	install -Dm0755 target/release/wayvr "$pkgdir/usr/bin/wayvr"
+	install -Dm0755 target/release/wayvrctl "$pkgdir/usr/bin/wayvrctl"
+	install -Dm0644 wayvr/wayvr.desktop "$pkgdir/usr/share/applications/wayvr.desktop"
+	install -Dm0644 wayvr/wayvr.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/wayvr.png"
+	install -Dm0644 wayvr/wayvr.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/wayvr.svg"
+}
